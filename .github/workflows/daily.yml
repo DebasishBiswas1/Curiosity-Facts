@@ -2,7 +2,8 @@ name: Daily space Short
 
 on:
   schedule:
-    - cron: "30 3 * * *"        # 03:30 UTC = 9:00 AM IST, every day (GitHub may start it a few minutes late)
+    - cron: "30 3 * * *"        # 03:30 UTC = 9:00 AM IST
+    - cron: "30 12 * * *"       # 12:30 UTC = 6:00 PM IST
   workflow_dispatch:             # adds a "Run workflow" button for manual runs
     inputs:
       upload:
@@ -60,7 +61,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: short-${{ github.run_number }}
+          name: short-${{ github.run_number }}-${{ github.run_attempt }}
           path: |
             out/*/short.mp4
             out/*/plan.json
