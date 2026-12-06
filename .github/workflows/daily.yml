@@ -1,0 +1,75 @@
+name: Daily space Short
+
+on:
+  schedule:
+    - cron: "30 3 * * *"        # 03:30 UTC = 9:00 AM IST, every day (GitHub may start it a few minutes late)
+  workflow_dispatch:             # adds a "Run workflow" button for manual runs
+    inputs:
+      upload:
+        description: "Upload to YouTube?"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write                # lets the job commit history.json back
+
+concurrency:
+  group: daily-short
+  cancel-in-progress: false
+
+jobs:
+  make-short:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: System packages (Manim + FFmpeg)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ffmpeg libcairo2-dev libpango1.0-dev pkg-config
+
+      - name: Cache voice model
+        uses: actions/cache@v4
+        with:
+          path: models
+          key: kokoro-v1.0
+
+      - name: Python packages
+        run: pip install -r requirements.txt
+
+      - name: Make (and upload) today's Short
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.upload }}" = "false" ]; then
+            python pipeline.py --no-upload
+          else
+            python pipeline.py
+          fi
+
+      - name: Keep the video for 7 days (download from the run page)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: short-${{ github.run_number }}
+          path: |
+            out/*/short.mp4
+            out/*/plan.json
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Save history (so topics never repeat)
+        run: |
+          git config user.name "space-shorts-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add history.json
+          git diff --cached --quiet || (git commit -m "Add $(date -u +%F) Short to history" && git push)
