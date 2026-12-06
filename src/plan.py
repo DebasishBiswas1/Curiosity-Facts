@@ -71,6 +71,11 @@ class SceneSpec(BaseModel):
         return "" if v is None else str(v).strip()
 
 
+def spoken(text: str) -> str:
+    """Narration without the *emphasis* markers, for the voice."""
+    return text.replace("*", "")
+
+
 class Plan(BaseModel):
     topic: str
     title: str
@@ -84,4 +89,4 @@ class Plan(BaseModel):
         return v.strip()[:90]
 
     def word_count(self) -> int:
-        return sum(len(s.narration.split()) for s in self.scenes)
+        return sum(len(spoken(s.narration).split()) for s in self.scenes)

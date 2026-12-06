@@ -99,8 +99,16 @@ Do NOT repeat or closely resemble these past videos:
 
 Rules:
 - Total narration {config.MIN_WORDS}-{config.MAX_WORDS} words, 5 to 7 scenes.
-- Scene 1 is a "hook" that creates curiosity in under 3 seconds. Last scene is an "outro" with a question.
-- Middle scenes explain the fact step by step, each with ONE visual idea.
+- Must work for ALL ages (kids to grandparents): simple words, vivid everyday comparisons
+  (buses, football fields, bathtubs, popcorn), a sense of wonder. No jargon without a quick explanation.
+- Scene 1 is a "hook": one jaw-dropping line under 12 words that makes people NEED the answer.
+  Use a pattern like a shocking claim ("There is a planet where it rains glass."), a "what if" question,
+  or a myth to bust. Its headline is the 3-5 word version of the hook.
+- Middle scenes explain step by step, each with ONE visual idea, each line adding a new surprise.
+  Short punchy sentences. Talk to the viewer as "you".
+- Last scene is an "outro" asking a fun, easy question viewers can answer in one word in the comments.
+- Mark the 1-2 most important words in each narration line with asterisks, like *glass* or *nine times*.
+  Also use asterisks for key words in headlines.
 - Only state well-established facts. Use round, widely-cited numbers. No speculation stated as fact.
 - No "Did you know". No emojis. Write numbers the way they should be spoken ("about 300 thousand").
 - Title: under 60 characters, curiosity-driven, no clickbait lies.

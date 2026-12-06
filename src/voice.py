@@ -10,6 +10,7 @@ import numpy as np
 import soundfile as sf
 
 import config
+from src.plan import spoken
 
 SR = 24000  # sample rate used for every clip
 
@@ -59,6 +60,42 @@ def _silent_tts(text: str) -> np.ndarray:
     return np.zeros(int(SR * seconds), dtype=np.float32)
 
 
+def _syllables(word: str) -> int:
+    import re
+    w = re.sub(r"[^a-z]", "", word.lower())
+    groups = re.findall(r"[aeiouy]+", w)
+    n = len(groups) - (1 if w.endswith("e") and len(groups) > 1 else 0)
+    if any(ch.isdigit() for ch in word):
+        n = 2 * len(re.sub(r"\D", "", word))      # digits are spoken slowly
+    return max(1, n)
+
+
+def word_times(narration: str, wav: Path):
+    """Estimate when each word is spoken (start, end in seconds).
+    Kokoro doesn't report timestamps, so: find where speech starts/ends,
+    then share that time between words by syllable count, with pauses at punctuation."""
+    audio, sr = sf.read(wav, dtype="float32")
+    env = np.abs(audio)
+    win = int(sr * 0.02)
+    if len(env) > win:
+        env = np.convolve(env, np.ones(win) / win, mode="same")
+    voiced = np.where(env > max(env.max() * 0.06, 1e-4))[0]
+    t0, t1 = (voiced[0] / sr, voiced[-1] / sr) if len(voiced) else (0.0, len(audio) / sr)
+
+    words = narration.split()
+    pauses = [0.25 if w.rstrip("*\"'").endswith((".", "!", "?")) else 0.1 if w.rstrip("*\"'").endswith((",", ";", ":")) else 0.0
+              for w in words]
+    pauses[-1] = 0.0
+    weights = [_syllables(w) + 0.4 for w in words]
+    talk = max(0.2, (t1 - t0) - sum(pauses))
+    unit = talk / sum(weights)
+    times, t = [], t0
+    for w, p in zip(weights, pauses):
+        times.append((round(t, 3), round(t + w * unit, 3)))
+        t += w * unit + p
+    return times
+
+
 def _speed_up(path: Path, factor: float):
     tmp = path.with_suffix(".fast.wav")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(path),
@@ -73,12 +110,13 @@ def make_voice(scenes, out_dir: Path, engine: str = None):
     paths = []
     for i, s in enumerate(scenes):
         p = out_dir / f"voice_{i}.wav"
+        text = spoken(s.narration)
         if engine == "kokoro":
-            audio = _kokoro_tts(s.narration)
+            audio = _kokoro_tts(text)
         elif engine == "edge":
-            audio = _edge_tts(s.narration, p)
+            audio = _edge_tts(text, p)
         else:
-            audio = _silent_tts(s.narration)
+            audio = _silent_tts(text)
         sf.write(p, _pad(audio), SR)
         paths.append(p)
         print(f"[voice] scene {i + 1}/{len(scenes)} ({engine})")
@@ -92,4 +130,5 @@ def make_voice(scenes, out_dir: Path, engine: str = None):
             _speed_up(p, factor)
         durations = [sf.info(p).duration for p in paths]
     print(f"[voice] total {sum(durations):.1f}s")
-    return paths, durations
+    timings = [word_times(s.narration, p) for s, p in zip(scenes, paths)]
+    return paths, durations, timings
