@@ -20,31 +20,68 @@ def _client():
     return genai.Client(api_key=key)
 
 
-def _models():
+def _version(name: str) -> float:
+    """'models/gemini-3.6-flash' -> 3.6 (used to prefer the newest model)."""
+    m = re.search(r"gemini-(\d+(?:\.\d+)?)", name)
+    return float(m.group(1)) if m else 0.0
+
+
+def _models(client):
+    """Which models to try, best first.
+    1. GEMINI_MODEL env var, if set.
+    2. Otherwise ask Google which models this key can use, and pick text Flash models, newest first
+       (full Flash before Flash-Lite, stable before preview). So renamed models never break the pipeline.
+    """
     env = os.environ.get("GEMINI_MODEL")
-    return [env] if env else list(config.GEMINI_MODELS)
+    if env:
+        return [env]
+    skip = ("image", "tts", "audio", "live", "embedding", "robotics", "computer", "thinking-exp", "learnlm")
+    found = []
+    try:
+        for m in client.models.list():
+            name = m.name.split("/")[-1]
+            actions = getattr(m, "supported_actions", None) or []
+            if "flash" not in name or any(k in name for k in skip):
+                continue
+            if actions and "generateContent" not in actions:
+                continue
+            found.append(name)
+    except Exception as e:
+        print(f"  could not list models ({str(e)[:120]}), using config.GEMINI_MODELS")
+    found.sort(key=lambda n: ("preview" in n or "exp" in n, "lite" in n, -_version(n), len(n)))
+    chosen = found[:4] + [m for m in config.GEMINI_MODELS if m not in found]
+    print(f"  models to try: {chosen}")
+    return chosen
 
 
-def _ask_json(client, prompt: str, temperature: float) -> dict:
-    """Call Gemini asking for JSON. Tries each model, retries on rate limits."""
+_MODEL_CACHE = []
+
+
+def _ask_json(client, prompt: str) -> dict:
+    """Call Gemini asking for JSON. Tries each model, retries on rate limits, skips models that don't exist."""
+    if not _MODEL_CACHE:
+        _MODEL_CACHE.extend(_models(client))
     last_err = None
-    for model in _models():
+    for model in list(_MODEL_CACHE):
         for attempt in range(3):
             try:
                 r = client.models.generate_content(
                     model=model,
                     contents=prompt,
-                    config=types.GenerateContentConfig(
-                        response_mime_type="application/json",
-                        temperature=temperature,
-                    ),
+                    config=types.GenerateContentConfig(response_mime_type="application/json"),
                 )
                 text = r.text or ""
                 text = re.sub(r"^```(?:json)?|```$", "", text.strip(), flags=re.M).strip()
                 return json.loads(text)
             except Exception as e:  # rate limit, bad JSON, model renamed...
                 last_err = e
-                print(f"  Gemini ({model}) attempt {attempt + 1} failed: {str(e)[:160]}")
+                msg = str(e)
+                print(f"  Gemini ({model}) attempt {attempt + 1} failed: {msg[:160]}")
+                not_free = "RESOURCE_EXHAUSTED" in msg and "limit: 0" in msg   # model not in the free tier
+                if not_free or "404" in msg or "NOT_FOUND" in msg or msg.startswith("400"):
+                    if model in _MODEL_CACHE:
+                        _MODEL_CACHE.remove(model)   # skip this model for the rest of the run
+                    break
                 time.sleep(8 * (attempt + 1))
     raise RuntimeError(f"All Gemini models failed: {last_err}")
 
@@ -96,7 +133,7 @@ def make_plan(recent_titles) -> Plan:
     feedback = ""
     for attempt in range(1, config.MAX_IDEA_ATTEMPTS + 1):
         print(f"[idea] generating plan (attempt {attempt})")
-        data = _ask_json(client, _idea_prompt(recent_titles, feedback), temperature=1.0)
+        data = _ask_json(client, _idea_prompt(recent_titles, feedback))
         try:
             plan = Plan(**data)
         except Exception as e:
@@ -110,7 +147,7 @@ def make_plan(recent_titles) -> Plan:
 
         if config.FACT_CHECK:
             print("[idea] fact-checking")
-            verdict = _ask_json(client, _check_prompt(plan), temperature=0.1)
+            verdict = _ask_json(client, _check_prompt(plan))
             if not verdict.get("ok", False):
                 problems = "; ".join(verdict.get("problems", []))[:800]
                 print(f"[idea] fact-check rejected: {problems}")
