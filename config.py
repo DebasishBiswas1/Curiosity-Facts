@@ -17,8 +17,9 @@ MAX_SECONDS = 58          # YouTube Shorts sweet spot; audio is sped up slightly
 HISTORY_WINDOW = 80
 
 # ---------- Gemini (free tier) ----------
-# Tried in order. If Google renames models, change these (or set GEMINI_MODEL env var).
-GEMINI_MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest"]
+# The pipeline asks Google which Flash models your key can use and picks the newest automatically.
+# These are only a fallback. To force one model, set a GEMINI_MODEL secret/env var (e.g. gemini-3.6-flash).
+GEMINI_MODELS = ["gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.1-flash-lite"]
 FACT_CHECK = True          # second Gemini pass that rejects wrong facts
 MAX_IDEA_ATTEMPTS = 3
 
