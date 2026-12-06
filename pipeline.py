@@ -41,11 +41,11 @@ def main():
     (out / "plan.json").write_text(plan.model_dump_json(indent=2), encoding="utf-8")
 
     # 2. Voice
-    voices, durations = make_voice(plan.scenes, out / "voice", engine=args.voice)
+    voices, durations, timings = make_voice(plan.scenes, out / "voice", engine=args.voice)
 
     # 3-4. Animate + assemble
     seed = zlib.crc32(plan.title.encode()) % 10_000
-    clips = render_scenes(plan.scenes, voices, durations, out / "render", seed)
+    clips = render_scenes(plan.scenes, voices, durations, timings, out / "render", seed)
     video = assemble(clips, out / "short.mp4")
 
     # 5. Upload

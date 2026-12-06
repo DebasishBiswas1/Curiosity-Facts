@@ -4,7 +4,7 @@ Every morning at 9:00 AM IST, GitHub runs this repo and:
 
 1. **Idea**: Gemini (free tier) picks a new space fact, writes a 35–55 second script, and splits it into scenes. A second Gemini pass fact-checks the script, and it's rewritten if anything is wrong.
 2. **Voice**: Kokoro, a free offline neural voice, reads each scene.
-3. **Animation**: Manim (the 3Blue1Brown engine) draws each scene from a template (planet, orbit, size comparison, counting number, travel, hook, outro), with burned-in captions.
+3. **Animation**: Manim (the 3Blue1Brown engine) draws each scene from a template (planet, orbit, size comparison, counting number, travel, hook, outro). Every video shares the channel look: Cosmo the astronaut mascot, a colourful nebula, word-by-word pop captions (*emphasis* words in cyan), a progress bar, and synthesised whoosh/pop/ding sound effects.
 4. **Assembly**: FFmpeg joins the scenes and mixes in optional background music.
 5. **Upload**: the YouTube Data API uploads the video as **private**, flagged as containing AI-generated content.
 6. **Memory**: the topic is added to `history.json`, so it's never repeated.

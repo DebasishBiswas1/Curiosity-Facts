@@ -5,8 +5,8 @@ Change these values instead of editing the pipeline code.
 
 # ---------- Channel / content ----------
 NICHE = "Mind-blowing space and astronomy facts"
-AUDIENCE = "curious teens and adults, no science background needed"
-TONE = "awe-struck but accurate, simple words, short punchy sentences"
+AUDIENCE = "everyone from 8 to 80, no science background needed"
+TONE = "playful, awe-struck and accurate, like a fun science teacher; short punchy sentences"
 
 # Target narration length. ~2.5 words/sec -> 110 words is about 45 seconds.
 MIN_WORDS = 90
@@ -29,7 +29,7 @@ MAX_IDEA_ATTEMPTS = 3
 # "silent" = no voice, for testing the animation only
 VOICE_ENGINE = "kokoro"
 KOKORO_VOICE = "am_michael"     # male: am_michael, am_fenrir, bm_george | female: af_heart, af_bella, bf_emma
-VOICE_SPEED = 1.05              # 1.0 = normal; Shorts feel better slightly quick
+VOICE_SPEED = 1.08              # 1.0 = normal; Shorts feel better slightly quick
 EDGE_VOICE = "en-US-GuyNeural"
 PAUSE_AFTER_SCENE = 0.35        # seconds of breathing room after each scene
 
