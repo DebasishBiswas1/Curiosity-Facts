@@ -1,0 +1,15 @@
+{
+  "topic": "Saturn would float",
+  "title": "This Planet Could Float in Water",
+  "description": "Saturn is so light for its size that it is less dense than water. Here is what that really means.",
+  "tags": ["saturn", "planets", "solar system", "space facts"],
+  "scenes": [
+    {"template": "hook", "narration": "There is a planet so light it could float in a bathtub.", "headline": "A planet that floats?", "color_a": "brown"},
+    {"template": "planet", "narration": "That planet is Saturn, the gas giant with the famous rings.", "label_a": "Saturn", "color_a": "yellow", "rings": true},
+    {"template": "compare", "narration": "Saturn is huge. It is about nine times wider than Earth.", "label_a": "Earth", "label_b": "Saturn", "color_a": "blue", "color_b": "yellow", "ratio": 9.5, "rings": true},
+    {"template": "number", "narration": "But it is mostly hydrogen and helium, so its average density is only about zero point seven grams per cubic centimetre.", "value": 0.69, "unit": "g per cubic cm", "label_a": "Saturn's average density"},
+    {"template": "number", "narration": "Water is one gram per cubic centimetre. Saturn is lighter than water for its size.", "value": 1, "unit": "g per cubic cm", "label_a": "Water"},
+    {"template": "orbit", "narration": "Of course, there is no bathtub big enough, and the planet would fall apart. But on paper, Saturn floats.", "label_a": "Saturn", "label_b": "Titan", "color_a": "yellow", "color_b": "orange"},
+    {"template": "outro", "narration": "Which planet would you like to see next? Tell me in the comments.", "headline": "Which planet next?"}
+  ]
+}

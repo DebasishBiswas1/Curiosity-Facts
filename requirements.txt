@@ -1,0 +1,9 @@
+manim>=0.19          # animation engine (needs system libs: cairo, pango, pkg-config)
+kokoro-onnx>=0.4     # free offline voice, no GPU / torch needed
+soundfile
+numpy>=2.1
+pydantic>=2
+google-genai>=1.0    # Gemini free tier
+google-api-python-client
+google-auth
+edge-tts             # optional alternative voice (VOICE_ENGINE = "edge")

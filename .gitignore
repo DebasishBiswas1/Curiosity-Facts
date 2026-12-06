@@ -1,0 +1,8 @@
+out/
+models/
+__pycache__/
+*.pyc
+media/
+client_secret*.json
+token*.json
+.env
